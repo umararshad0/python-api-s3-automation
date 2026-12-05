@@ -1,76 +1,55 @@
 # Python API to Amazon S3 Automation
 
-A Python workflow that fetches public API data, saves JSON locally, and transfers objects to Amazon S3.
+A Python-based data transfer workflow that retrieves information from a public REST API, stores responses as timestamped JSON files, and automates uploads and downloads through Amazon S3 using Boto3.
 
-## Problem & Solution
+## Problem Statement
 
-- **Problem:** Moving data from a REST API into cloud storage by hand is repetitive and difficult to verify.
-- **Approach:** The scripts fetch and save API responses, upload them with Boto3, and support downloading S3 objects.
-- **Outcome:** Automated tests and checksums demonstrate a repeatable transfer and integrity workflow.
+Transferring data from REST APIs into cloud storage manually creates repetitive operational work and makes it harder to verify whether files have been transferred successfully.
 
-## Screenshots
+A reliable workflow needs to handle API communication, local file generation, cloud storage operations, error handling, and data integrity checks.
 
-<table>
-  <tr>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/github-actions-ci.png" alt="GitHub Actions CI" width="420">
-      <br><sub>GitHub Actions CI</sub>
-    </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/successful-workflow.png" alt="Successful workflow" width="420">
-      <br><sub>Successful workflow</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/automated-tests.png" alt="Automated tests" width="420">
-      <br><sub>Automated tests</sub>
-    </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/s3-objects.png" alt="S3 objects" width="420">
-      <br><sub>S3 objects</sub>
-    </td>
-  </tr>
-</table>
+## Solution
 
-## Architecture Diagram
+This project implements an automated API-to-S3 workflow using Python.
 
-![Python API to S3 architecture](docs/diagrams/python-api-s3-architecture.png)
+The application retrieves sample data from JSONPlaceholder, saves the response locally as a timestamped JSON file, and uploads the generated file to an Amazon S3 bucket.
 
-### Architecture Notes
+A separate download utility retrieves S3 objects, while SHA-256 checksums provide a way to verify downloaded files against their original local copies.
 
-1. **API Integration:** Fetches posts from JSONPlaceholder using Python Requests.
-2. **Local Storage:** Saves API responses as timestamped JSON files.
-3. **AWS S3 Upload:** Uploads generated files to Amazon S3 using Boto3.
-4. **S3 Download:** Includes a script to download an object from S3.
-5. **Data Verification:** Uses SHA-256 checksums to verify downloaded files against their originals.
-6. **Automated Testing:** Tests application and upload functionality using Python `unittest` and mocks.
-7. **Continuous Integration:** GitHub Actions automatically runs the test suite on pushes and pull requests to `main`.
+Automated unit tests and GitHub Actions provide repeatable validation of the application workflow.
 
-## Project Details
+## Architecture
 
-### Project Overview
+![Python API to S3 Architecture](docs/diagrams/python-api-s3-architecture.png)
 
+### Architecture Workflow
 
-The application retrieves sample posts from the [JSONPlaceholder API](https://jsonplaceholder.typicode.com/), saves the returned data locally, and uploads the generated JSON file to an Amazon S3 bucket.
+1. **API Integration:** Requests retrieves sample posts from JSONPlaceholder.
+2. **Data Processing:** Python processes the API response and prepares JSON output.
+3. **Local Storage:** The generated response is saved as a timestamped JSON file in `data/`.
+4. **S3 Upload:** Boto3 transfers the generated file to the configured Amazon S3 bucket.
+5. **S3 Download:** A separate utility downloads an existing S3 object.
+6. **Integrity Verification:** SHA-256 checksums can be used to compare downloaded files with their originals.
+7. **Automated Testing:** Python `unittest` and mocks validate application and upload functionality.
+8. **Continuous Integration:** GitHub Actions executes the test suite on pushes and pull requests targeting `main`.
 
+## Technology Stack
 
-### Technologies Used
+| Technology | Purpose |
+|---|---|
+| Python 3 | Application logic and automation |
+| Requests | REST API communication |
+| JSON | Data serialization and storage |
+| Boto3 | AWS SDK for Python |
+| Amazon S3 | Cloud object storage |
+| AWS IAM | Identity and access management |
+| SHA-256 | File integrity verification |
+| unittest | Automated testing |
+| unittest.mock | Mocking external dependencies |
+| GitHub Actions | Continuous integration |
+| Git and GitHub | Version control and repository management |
 
-
-- Python 3
-- Requests
-- Boto3
-- Amazon S3
-- AWS IAM
-- JSON
-- Git and GitHub
-- GitHub Actions
-- Python unittest and unittest.mock
-
-
-### Project Structure
-
+## Project Structure
 
 ```text
 python-api-s3-automation/
@@ -89,99 +68,164 @@ python-api-s3-automation/
 └── README.md
 ```
 
-Generated JSON files and downloaded data are excluded from Git using `.gitignore`.
+Generated JSON files and downloaded objects are excluded from Git through `.gitignore`.
 
+## Screenshots
 
-### Prerequisites
+| GitHub Actions CI | Successful API-to-S3 Workflow |
+|:---:|:---:|
+| ![GitHub Actions CI](docs/screenshots/github-actions-ci.png) | ![Successful workflow](docs/screenshots/successful-workflow.png) |
+| Automated Tests | Amazon S3 Objects |
+| ![Automated tests](docs/screenshots/automated-tests.png) | ![S3 objects](docs/screenshots/s3-objects.png) |
 
+## Prerequisites
 
 - Python 3
 - An AWS account
 - An existing Amazon S3 bucket
 - AWS credentials configured through a supported Boto3 credential provider
+- Git
+- Internet connectivity for the public API
 
+## Installation and Setup
 
-### Setup
-
-
-Clone the repository:
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/umararshad0/python-api-s3-automation.git
 cd python-api-s3-automation
 ```
 
-Create and activate a virtual environment:
+### 2. Create a Virtual Environment
 
 ```bash
 python3 -m venv venv
 source venv/bin/activate
 ```
 
-Install dependencies:
+### 3. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-
-### AWS Configuration
-
+## AWS Configuration
 
 The application uses Boto3 to communicate with Amazon S3.
 
-Configure AWS credentials using a supported method, such as the AWS CLI:
+### Configure AWS Credentials
+
+One supported configuration method is the AWS CLI:
 
 ```bash
 aws configure
 ```
 
-Default application configuration:
+This configures the credentials and default region used by AWS tools and Boto3.
 
-- **S3 bucket:** `python-api-s3-automation-umar-2026` (override with `S3_BUCKET_NAME`)
-- **AWS region:** `eu-north-1` (override with `AWS_REGION`)
+Alternatively, use an appropriate IAM role or another supported credential provider.
 
-The upload and download scripts use these settings. Set `S3_BUCKET_NAME` if you want to use a bucket you own.
+### Application Configuration
 
-The AWS identity used by the application needs appropriate permissions for the configured bucket, including `s3:PutObject` and `s3:GetObject`.
+Default settings:
 
-Keep AWS access keys and secret credentials out of the source code and Git repository.
+| Setting | Default |
+|---|---|
+| S3 bucket | `python-api-s3-automation-umar-2026` |
+| AWS region | `eu-north-1` |
+| Bucket override | `S3_BUCKET_NAME` |
+| Region override | `AWS_REGION` |
 
+To use a different bucket:
 
-### Running the Application
+```bash
+export S3_BUCKET_NAME="your-s3-bucket-name"
+```
 
+To override the AWS region:
 
-Run the complete API-to-S3 workflow:
+```bash
+export AWS_REGION="eu-north-1"
+```
+
+The upload and download scripts use these settings to identify the target bucket and region.
+
+### IAM Permissions
+
+The AWS identity used by the application requires appropriate permissions for the configured bucket.
+
+At minimum, the documented upload and download operations require:
+
+- `s3:PutObject`
+- `s3:GetObject`
+
+Restrict these permissions to the required bucket and object paths wherever possible.
+
+**Security:** Never commit AWS access keys, secret keys, or other credentials to the repository. Keep credentials outside source code and use IAM roles or other supported credential providers where appropriate.
+
+## Running the Application
+
+Start the complete API-to-S3 workflow:
 
 ```bash
 python src/main.py
 ```
 
-The application:
+The application performs the following operations:
 
-1. Fetches 100 sample posts from the API.
-2. Saves the response as a timestamped JSON file in `data/`.
+1. Fetches 100 sample posts from JSONPlaceholder.
+2. Saves the API response as a timestamped JSON file in `data/`.
 3. Uploads the generated file to the configured S3 bucket.
 4. Reports whether the workflow completed successfully.
 
+API endpoint:
 
-### Downloading an S3 Object
+[JSONPlaceholder Posts API](https://jsonplaceholder.typicode.com/posts)
 
+## Downloading an S3 Object
 
-The project also includes an S3 download script. Set `S3_OBJECT_KEY` to an object that exists in the configured bucket. To download the newest file created by a local run:
+The project includes a separate S3 download utility.
+
+Set `S3_OBJECT_KEY` to an object that exists in the configured bucket.
+
+To select the newest locally generated JSON file:
 
 ```bash
 export S3_OBJECT_KEY="$(basename "$(ls -t data/posts-*.json | head -n 1)")"
+```
+
+Run the download script:
+
+```bash
 python src/s3_download.py
 ```
 
-It downloads that object into `data/downloads/`. The download utility requires AWS credentials with `s3:GetObject` permission.
+The utility downloads the selected object into:
 
+```text
+data/downloads/
+```
 
-### Running Automated Tests
+The download operation requires AWS credentials with `s3:GetObject` permission.
 
+## Data Integrity Verification
 
-Run the test suite:
+SHA-256 checksums provide a way to verify that a downloaded object matches its original local file.
+
+The verification process is:
+
+1. Calculate the SHA-256 checksum of the original JSON file.
+2. Download the corresponding object from S3.
+3. Calculate the SHA-256 checksum of the downloaded file.
+4. Compare both checksum values.
+
+Matching checksums indicate that the compared files have identical contents.
+
+This provides an integrity check independent of whether the S3 upload or download command reported success.
+
+## Automated Testing
+
+Run the complete test suite:
 
 ```bash
 python -m unittest discover -s tests -v
@@ -196,41 +240,70 @@ The tests cover:
 - Missing local file handling
 - S3 upload error handling
 
-AWS and API calls are mocked in the unit tests, so the test suite does not require live AWS operations or API requests.
+AWS and API calls are mocked during unit testing. The test suite therefore does not require live AWS operations or external API requests.
 
+## Continuous Integration
 
-### Continuous Integration
+GitHub Actions automatically validates the project through its CI workflow.
 
+**Workflow configuration:**
 
-GitHub Actions is configured to run automated tests when:
+`.github/workflows/ci.yml`
+
+The workflow runs when:
 
 - Code is pushed to the `main` branch.
 - A pull request targets the `main` branch.
 
-The workflow installs the project dependencies and executes the Python unit tests on an Ubuntu runner.
+The pipeline:
 
+1. Checks out the repository.
+2. Sets up the Python environment.
+3. Installs project dependencies.
+4. Executes the automated unit tests.
+5. Reports the workflow result through GitHub Actions.
 
-### Security Considerations
-
+## Security Considerations
 
 - AWS credentials are not stored in the repository.
-- Generated data files are excluded using `.gitignore`.
-- S3 public access should remain blocked.
-- AWS IAM permissions should follow the principle of least privilege.
+- Generated data files are excluded through `.gitignore`.
+- S3 Block Public Access should remain enabled unless public access is explicitly required.
+- IAM permissions should follow the principle of least privilege.
+- Bucket access should be limited to the application operations that are required.
+- Secrets should be managed through supported credential providers rather than hardcoded values.
 
+## Engineering Areas
 
-### Project Learning Outcomes
+- REST API integration using Python Requests
+- JSON data processing and serialization
+- Timestamped local file generation
+- AWS S3 object uploads and downloads
+- Boto3 configuration and credential management
+- AWS IAM permissions
+- SHA-256 file integrity verification
+- Exception handling and error reporting
+- Unit testing with `unittest`
+- Mocking external services
+- GitHub Actions CI automation
+- Git-based version control
 
+## Potential Enhancements
 
-This project demonstrates practical experience with:
+- Configurable API endpoints
+- Support for multiple API data sources
+- Automatic retry and backoff for failed requests
+- S3 object versioning
+- Server-side encryption configuration
+- Structured application logging
+- Scheduled API-to-S3 execution
+- CloudWatch monitoring and alerting
+- Infrastructure provisioning through Terraform
 
-- Consuming REST APIs using Python
-- Processing and storing JSON data
-- Automating AWS S3 uploads and downloads
-- Managing AWS credentials and IAM permissions
-- Verifying file integrity with SHA-256
-- Writing automated unit tests with mocks
-- Building a GitHub Actions CI pipeline
+## Project Outcome
+
+Python API to Amazon S3 Automation implements a repeatable data transfer workflow connecting a public REST API with AWS object storage.
+
+The project combines API integration, local JSON processing, cloud storage operations, file integrity verification, automated testing, and continuous integration into a single Python-based workflow.
 
 ## Author
 
